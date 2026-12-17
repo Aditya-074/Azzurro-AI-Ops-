@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Azzurro Hotel Ops • AI Command Center</title>
+  <style>
+    :root {
+      --ink: #0f172a;
+      --muted: #64748b;
+      --surface: #ffffff;
+      --surface-soft: #faf7fb;
+      --border: rgba(15, 23, 42, 0.08);
+      --purple: #8b5cf6;
+      --coral: #f97316;
+      --pink: #ec4899;
+      --mint-bg: #ecfdf5;
+      --mint-bd: #a7f3d0;
+      --mint-tx: #047857;
+      --lav-bg: #eef2ff;
+      --lav-bd: #c7d2fe;
+      --lav-tx: #4338ca;
+      --amber-bg: #fff7ed;
+      --amber-bd: #fed7aa;
+      --amber-tx: #c2410c;
+      --sky-bg: #ecfeff;
+      --sky-bd: #a5f3fc;
+      --sky-tx: #0e7490;
+      --rose-bg: #fff1f2;
+      --rose-bd: #fecdd3;
+      --rose-tx: #be123c;
+      --shadow-sm: 0 6px 20px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 18px 45px rgba(15, 23, 42, 0.09);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(125deg, #7c3aed 0%, #c084fc 28%, #fde8e8 58%, #fb923c 100%);
+      background-attachment: fixed;
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .shell {
+      max-width: 1380px;
+      margin: 0 auto;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, #fff7f5 100%);
+      border-radius: 28px;
+      padding: 22px 26px 28px;
+      box-shadow: 0 30px 80px rgba(15, 23, 42, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+    }
+
+    /* Top Navigation */
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 14px; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 20px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: var(--ink); color: #fff;
+      display: grid; place-items: center; font-weight: 800; font-size: 18px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
+    }
+    .brand-name { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+    .header-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+    .pill {
+      padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: #fff; border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+      display: inline-flex; align-items: center; gap: 7px; color: var(--ink);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
+    .dot.off { background: #f43f5e; }
+
+    .btn {
+      cursor: pointer; border: 1px solid var(--border); border-radius: 999px; padding: 8px 16px;
+      font-size: 12px; font-weight: 700; color: var(--ink); background: #fff;
+      box-shadow: var(--shadow-sm); transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+    .btn-gradient {
+      background: linear-gradient(135deg, var(--purple), var(--coral));
+      color: #fff; border: none;
+    }
+    .btn-dark { background: var(--ink); color: #fff; border: none; }
+    .btn-warn { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
+    .btn-danger { background: #fff1f2; color: #be123c; border-color: #fecdd3; }
+
+    /* Hero + KPI Strip */
+    .hero-bar {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+      gap: 16px; margin-bottom: 18px;
+    }
+    .hero-title { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; }
+    .grad-text {
+      background: linear-gradient(135deg, var(--purple) 0%, var(--pink) 48%, var(--coral) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+    .notice-banner {
+      display: none; padding: 15px 20px; border-radius: 18px; margin-bottom: 18px;
+      background: linear-gradient(135deg, #fff1f2, #fff7ed);
+      border: 1.5px solid #fb7185; box-shadow: 0 12px 30px rgba(244, 63, 94, 0.14);
+      align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .notice-banner.visible { display: flex; }
+    .notice-title { font-size: 11px; font-weight: 800; color: #be123c; text-transform: uppercase; letter-spacing: 0.06em; }
+    .notice-text { font-size: 14px; font-weight: 700; color: var(--ink); margin-top: 3px; }
+
+    .kpis {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 12px; margin-bottom: 20px;
+    }
+    .kpi {
+      background: #fff; border: 1px solid var(--border); border-radius: 18px;
+      padding: 14px 16px; box-shadow: var(--shadow-sm);
+    }
+    .kpi.dark-kpi {
+      background: linear-gradient(145deg, #0f172a, #1e1b4b);
+      color: #fff; border: none; box-shadow: var(--shadow-md);
+    }
+    .kpi.dark-kpi .kpi-label { color: #a5b4fc; }
+    .kpi.alert-kpi { background: #fff1f2; border-color: #fda4af; }
+    .kpi-label { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 24px; font-weight: 800; margin-top: 4px; letter-spacing: -0.02em; }
+
+    /* Main 2-Column Layout */
+    .grid-main { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; }
+    @media (max-width: 1080px) { .grid-main { grid-template-columns: 1fr; } }
+
+    .card {
+      background: #fff; border: 1px solid var(--border); border-radius: 22px;
+      padding: 18px; box-shadow: var(--shadow-md);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .card-title { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
+    .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: var(--muted); font-weight: 600; }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .swatch { width: 10px; height: 10px; border-radius: 4px; }
+
+    .floor-row { display: grid; grid-template-columns: 60px repeat(5, 1fr); gap: 9px; align-items: center; }
+    .floor-label { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+    .room-tile {
+      border-radius: 14px; padding: 10px; border: 1px solid var(--border);
+      background: var(--surface-soft); cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      min-height: 78px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .room-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+    .room-tile.clean-free { background: var(--mint-bg); border-color: var(--mint-bd); color: var(--mint-tx); }
+    .room-tile.occupied { background: var(--lav-bg); border-color: var(--lav-bd); color: var(--lav-tx); }
+    .room-tile.dirty { background: var(--amber-bg); border-color: var(--amber-bd); color: var(--amber-tx); }
+    .room-tile.cleaning { background: var(--sky-bg); border-color: var(--sky-bd); color: var(--sky-tx); }
+    .room-tile.broken { box-shadow: inset 0 0 0 2px #f43f5e; }
+    .room-top { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 13px; }
+    .room-type { font-size: 10px; text-transform: uppercase; opacity: 0.75; font-weight: 700; }
+    .room-state { font-size: 11px; font-weight: 600; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Right Panel Tabs */
+    .tabs { display: flex; gap: 6px; background: var(--surface-soft); padding: 5px; border-radius: 14px; }
+    .tab {
+      flex: 1; background: transparent; border: none; color: var(--muted);
+      font-size: 12px; font-weight: 700; padding: 7px 10px; border-radius: 10px; cursor: pointer;
+    }
+    .tab.active { background: #fff; color: var(--ink); box-shadow: var(--shadow-sm); }
+    .filter-bar { display: flex; gap: 8px; margin-bottom: 4px; align-items: center; }
+    .scroll-list { max-height: 415px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; padding-right: 4px; }
+    .item {
+      background: var(--surface-soft); border: 1px solid var(--border); border-radius: 14px;
+      padding: 11px 13px; font-size: 12px;
+    }
+    .item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; }
+    .badge {
+      padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 700;
+      background: var(--lav-bg); color: var(--lav-tx);
+    }
+    .badge.warn { background: var(--amber-bg); color: var(--amber-tx); }
+    .badge.danger { background: var(--rose-bg); color: var(--rose-tx); }
+    .badge.ok { background: var(--mint-bg); color: var(--mint-tx); }
+
+    input, select, textarea {
+      width: 100%; padding: 8px 11px; border-radius: 10px; border: 1px solid var(--border);
+      background: #fff; color: var(--ink); font-size: 12px; font-family: inherit;
+    }
+    .filter-bar select { width: auto; }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(5px); place-items: center; z-index: 50; padding: 16px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      width: 100%; max-width: 440px; background: #fff; border: 1px solid var(--border);
+      border-radius: 22px; padding: 20px; box-shadow: var(--shadow-md);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .row-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <div class="logo">A</div>
+        <div>
+          <div class="brand-name">Azzurro Hotel Ops</div>
+          <div class="brand-sub">AI Automation &amp; Business Operations</div>
+        </div>
+      </div>
+      <div class="header-controls">
+        <div class="pill"><span class="dot" id="connDot"></span><span id="connText">Connecting...</span></div>
+        <div class="pill">API Calls: <strong id="reqCount">0</strong></div>
+        <button class="btn btn-gradient" id="autoBtn" onclick="toggleAuto()">Auto-Pilot: ON</button>
+        <button class="btn btn-dark" onclick="resetDay()">New Day</button>
+      </div>
+    </header>
+
+    <div class="hero-bar">
+      <div>
+        <div class="hero-title"><span class="grad-text">AI operations</span> for real-time hotel management</div>
+        <div class="hero-sub">Autonomous room assignment, SLA-ordered housekeeping, repair dispatch, and multilingual guest care.</div>
+      </div>
+    </div>
+
+    <div class="notice-banner" id="noticeBanner">
+      <div>
+        <div class="notice-title">Mid-Day Notice Received (<span id="noticeTime">--:--</span>)</div>
+        <div class="notice-text" id="noticeText"></div>
+      </div>
+      <button class="btn btn-warn" onclick="ackNotice()">Acknowledge</button>
+    </div>
+
+    <section class="kpis">
+      <div class="kpi dark-kpi"><div class="kpi-label">Hotel Time</div><div class="kpi-val" id="hotelTime">--:--</div></div>
+      <div class="kpi"><div class="kpi-label">Occupied</div><div class="kpi-val" id="kpiOccupied">0</div></div>
+      <div class="kpi"><div class="kpi-label">Clean &amp; Ready</div><div class="kpi-val" id="kpiReady">0</div></div>
+      <div class="kpi"><div class="kpi-label">Dirty Rooms</div><div class="kpi-val" id="kpiDirty">0</div></div>
+      <div class="kpi"><div class="kpi-label">Cleaners Busy</div><div class="kpi-val" id="kpiCleaners">0 / 2</div></div>
+      <div class="kpi"><div class="kpi-label">Repair Tech</div><div class="kpi-val" id="kpiRepair">Idle</div></div>
+      <div class="kpi" id="kpiWaitCard"><div class="kpi-label">Arrived Waiting</div><div class="kpi-val" id="kpiWaiting">0</div></div>
+      <div class="kpi" id="kpiMsgCard"><div class="kpi-label">Open Messages</div><div class="kpi-val" id="kpiMsgs">0</div></div>
+    </section>
+
+    <main class="grid-main">
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">Live 4-Floor Room Matrix (Click any room to manage)</div>
+          <div class="legend">
+            <span><i class="swatch" style="background:#10b981"></i>Ready</span>
+            <span><i class="swatch" style="background:#6366f1"></i>Occupied</span>
+            <span><i class="swatch" style="background:#f59e0b"></i>Dirty</span>
+            <span><i class="swatch" style="background:#06b6d4"></i>Cleaning</span>
+          </div>
+        </div>
+        <div id="roomMatrix" style="display:flex;flex-direction:column;gap:9px;"></div>
+      </section>
+
+      <section class="card">
+        <div class="tabs">
+          <button class="tab active" onclick="switchTab('messages', this)">Messages</button>
+          <button class="tab" onclick="switchTab('bookings', this)">Bookings</button>
+          <button class="tab" onclick="switchTab('notices', this)">Notices</button>
+          <button class="tab" onclick="switchTab('logs', this)">Activity Log</button>
+        </div>
+        <div id="tabContent" class="scroll-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="roomModal">
+    <div class="modal">
+      <div class="card-header">
+        <strong id="modalTitle">Room 101</strong>
+        <button class="btn" onclick="closeModal()">Close</button>
+      </div>
+      <div id="modalInfo" style="font-size:12px;color:var(--muted)"></div>
+      <div>
+        <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:5px;font-weight:600;">Assign / Move Booking</label>
+        <select id="assignBookingSelect"></select>
+      </div>
+      <div class="row-actions">
+        <button class="btn btn-gradient" onclick="doManualAssign()">Assign / Move Here</button>
+        <button class="btn btn-warn" onclick="doManualClean()">Send Cleaner</button>
+        <button class="btn btn-danger" onclick="doManualRepair()">Send Repair</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let latestState = null;
+    let currentTab = 'messages';
+    let selectedRoom = null;
+    let activeNoticeId = null;
+
+    async function fetchState() {
+      try {
+        const res = await fetch('/api/state');
+        latestState = await res.json();
+        render();
+      } catch (e) {
+        document.getElementById('connDot').className = 'dot off';
+        document.getElementById('connText').textContent = 'Dashboard Offline';
+      }
+    }
+
+    function switchTab(tab, el) {
+      currentTab = tab;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      renderTab();
+    }
+
+    function render() {
+      if (!latestState) return;
+      const s = latestState;
+      document.getElementById('connDot').className = s.connected ? 'dot' : 'dot off';
+      document.getElementById('connText').textContent = s.connected
+        ? (s.day_finished ? 'Day Finished' : 'Live Connected')
+        : (s.last_error || 'Disconnected');
+      document.getElementById('hotelTime').textContent = s.hotel_time;
+      document.getElementById('reqCount').textContent = s.request_count;
+
+      const autoBtn = document.getElementById('autoBtn');
+      autoBtn.textContent = s.auto_mode ? 'Auto-Pilot: ON' : 'Auto-Pilot: PAUSED';
+      autoBtn.className = s.auto_mode ? 'btn btn-gradient' : 'btn btn-warn';
+
+      const k = s.kpis;
+      document.getElementById('kpiOccupied').textContent = k.occupied;
+      document.getElementById('kpiReady').textContent = k.clean_free;
+      document.getElementById('kpiDirty').textContent = k.dirty;
+      document.getElementById('kpiCleaners').textContent = `${k.cleaners_busy} / 2`;
+      document.getElementById('kpiRepair').textContent = k.repair_room ? `Rm ${k.repair_room}` : 'Idle';
+      document.getElementById('kpiWaiting').textContent = k.arrived_waiting;
+      document.getElementById('kpiMsgs').textContent = k.pending_messages;
+      document.getElementById('kpiWaitCard').className = k.arrived_waiting > 0 ? 'kpi alert-kpi' : 'kpi';
+      document.getElementById('kpiMsgCard').className = k.pending_messages > 0 ? 'kpi alert-kpi' : 'kpi';
+
+      const unacked = (s.notices || []).find(n => !n.acknowledged);
+      const banner = document.getElementById('noticeBanner');
+      if (unacked) {
+        activeNoticeId = unacked.event_id;
+        document.getElementById('noticeTime').textContent = unacked.occurred_at;
+        document.getElementById('noticeText').textContent = unacked.text;
+        banner.classList.add('visible');
+        document.title = '⚠ NOTICE! Azzurro Hotel Ops';
+      } else {
+        banner.classList.remove('visible');
+        document.title = 'Azzurro Hotel Ops • AI Command Center';
+      }
+
+      renderRooms();
+      renderTab();
+    }
+
+    function renderRooms() {
+      const container = document.getElementById('roomMatrix');
+      const rooms = latestState.rooms || [];
+      if (!rooms.length) {
+        container.innerHTML = '<div style="color:var(--muted);font-size:13px;">Waiting for room data from API...</div>';
+        return;
+      }
+      const floors = [4, 3, 2, 1];
+      container.innerHTML = floors.map(f => {
+        const floorRooms = rooms.filter(r => Number(r.floor) === f);
+        const tiles = floorRooms.map(r => {
+          let cls = 'clean-free';
+          let stateLabel = 'Clean & Free';
+          if (r.cleaner_inside || r.clean_dispatched) { cls = 'cleaning'; stateLabel = 'Cleaner Inside'; }
+          else if (r.occupied_by) { cls = 'occupied'; stateLabel = `Guest: ${r.occupied_by}`; }
+          else if (!r.clean) { cls = 'dirty'; stateLabel = 'Needs Cleaning'; }
+          if (r.broken || r.repairing) cls += ' broken';
+          const sf = f === 1 ? ' • Step-Free' : '';
+          return `
+            <div class="room-tile ${cls}" onclick="openRoomModal(${r.room})">
+              <div class="room-top"><span>${r.room}</span><span class="room-type">${r.type}</span></div>
+              <div class="room-state">${stateLabel}${r.repairing ? ' (Repairing)' : ''}${sf}</div>
+            </div>`;
+        }).join('');
+        return `<div class="floor-row"><div class="floor-label">Floor ${f}</div>${tiles}</div>`;
+      }).join('');
+    }
+
+    function renderTab() {
+      const box = document.getElementById('tabContent');
+      if (!latestState) return;
+      if (currentTab === 'messages') {
+        const msgs = latestState.messages || [];
+        box.innerHTML = msgs.length ? msgs.map(m => `
+          <div class="item">
+            <div class="item-top">
+              <strong>${m.message_id} • ${m.booking_id}</strong>
+              <div>
+                ${m.escalate ? '<span class="badge danger">ESCALATED</span>' : '<span class="badge">Normal</span>'}
+                ${m.replied ? '<span class="badge ok">Replied</span>' : '<span class="badge warn">Pending</span>'}
+              </div>
+            </div>
+            <div style="margin-bottom:6px;">${escapeHtml(m.text)}</div>
+            <div style="color:var(--muted);font-size:11px;">Topics: ${m.topics.join(', ')} • At ${m.received_at}</div>
+            ${m.reply_sent ? `<div style="margin-top:6px;color:#4338ca;font-size:11px;font-weight:500;">Reply: ${escapeHtml(m.reply_sent)}</div>` : ''}
+          </div>
+        `).join('') : '<div style="color:var(--muted);font-size:12px;">No guest messages yet.</div>';
+      } else if (currentTab === 'bookings') {
+        const filterQ = (window.bookingFilter || '').toLowerCase();
+        const filterStatus = window.bookingStatus || 'all';
+        const bks = (latestState.bookings || []).filter(b => {
+          const textMatch = !filterQ || `${b.guest || ''} ${b.booking_id} ${b.comment || ''}`.toLowerCase().includes(filterQ);
+          const statusMatch = filterStatus === 'all'
+            || (filterStatus === 'comments' && Boolean(b.comment))
+            || (filterStatus === 'unassigned' && !b.room && b.status !== 'cancelled' && b.status !== 'checked_out');
+          return textMatch && statusMatch;
+        });
+        const controls = `
+          <div class="filter-bar">
+            <input type="text" placeholder="Search guest, ID, or comment..." value="${escapeHtml(window.bookingFilter || '')}" oninput="window.bookingFilter=this.value;renderTab();" />
+            <select onchange="window.bookingStatus=this.value;renderTab();">
+              <option value="all" ${filterStatus==='all'?'selected':''}>All</option>
+              <option value="unassigned" ${filterStatus==='unassigned'?'selected':''}>Unassigned</option>
+              <option value="comments" ${filterStatus==='comments'?'selected':''}>With Comments</option>
+            </select>
+          </div>`;
+        box.innerHTML = controls + (bks.length ? bks.map(b => `
+          <div class="item">
+            <div class="item-top">
+              <strong>${escapeHtml(b.guest || b.booking_id)} (${b.room_type || '?'})</strong>
+              <span class="badge ${b.room ? 'ok' : 'warn'}">${b.room ? 'Room ' + b.room : (b.status || 'pending')}</span>
+            </div>
+            <div style="color:var(--muted);font-size:11px;">
+              ID: ${b.booking_id} • Step-free: ${b.step_free ? 'YES' : 'No'} • Children: ${b.children || 0}
+            </div>
+            ${b.comment ? `<div style="margin-top:4px;color:#c2410c;font-size:11px;font-weight:600;">Note: "${escapeHtml(b.comment)}"</div>` : ''}
+          </div>
+        `).join('') : '<div style="color:var(--muted);font-size:12px;">No matching bookings.</div>');
+      } else if (currentTab === 'notices') {
+        const notices = latestState.notices || [];
+        box.innerHTML = notices.length ? notices.map(n => `
+          <div class="item" style="border-color: #fda4af; background: #fff1f2;">
+            <div class="item-top">
+              <strong>Notice @ ${n.occurred_at}</strong>
+              <span class="badge ${n.acknowledged ? 'ok' : 'danger'}">${n.acknowledged ? 'Acknowledged' : 'Action Needed'}</span>
+            </div>
+            <div>${escapeHtml(n.text)}</div>
+          </div>
+        `).join('') : '<div style="color:var(--muted);font-size:12px;">No mid-day notices yet.</div>';
+      } else {
+        const logs = latestState.activity_log || [];
+        box.innerHTML = logs.length ? logs.map(l => `
+          <div class="item">
+            <div class="item-top">
+              <strong>${escapeHtml(l.action)}</strong>
+              <span class="badge ${l.level === 'error' || l.level === 'alert' ? 'danger' : (l.level === 'success' ? 'ok' : '')}">${l.hotel_time}</span>
+            </div>
+            <div style="color:var(--muted);font-size:11px;">${escapeHtml(l.detail)}</div>
+          </div>
+        `).join('') : '<div style="color:var(--muted);font-size:12px;">Waiting for activity...</div>';
+      }
+    }
+
+    function openRoomModal(roomNum) {
+      selectedRoom = roomNum;
+      const r = (latestState.rooms || []).find(x => Number(x.room) === roomNum);
+      document.getElementById('modalTitle').textContent = `Room ${roomNum} (${r ? r.type : ''})`;
+      document.getElementById('modalInfo').textContent = r
+        ? `Occupied: ${r.occupied_by || 'No'} | Clean: ${r.clean} | Cleaner Inside: ${r.cleaner_inside}`
+        : '';
+      const sel = document.getElementById('assignBookingSelect');
+      const bks = (latestState.bookings || []).filter(b => b.status !== 'cancelled' && b.status !== 'checked_out');
+      sel.innerHTML = bks.map(b => `<option value="${b.booking_id}">${b.guest || b.booking_id} (${b.booking_id}, ${b.room_type}${b.step_free ? ', step-free' : ''})</option>`).join('');
+      document.getElementById('roomModal').classList.add('open');
+    }
+
+    function closeModal() { document.getElementById('roomModal').classList.remove('open'); }
+
+    async function postAction(url, body) {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok) alert(data.error || 'Action failed');
+      fetchState();
+    }
+
+    async function toggleAuto() {
+      await postAction('/api/auto', { enabled: !latestState.auto_mode });
+    }
+    async function resetDay() {
+      await postAction('/api/reset', {});
+    }
+    async function ackNotice() {
+      if (activeNoticeId !== null) await postAction('/api/notice/ack', { event_id: activeNoticeId });
+    }
+    async function doManualAssign() {
+      const bid = document.getElementById('assignBookingSelect').value;
+      if (!bid) return;
+      await postAction('/api/manual/assign', { booking_id: bid, room: selectedRoom });
+      closeModal();
+    }
+    async function doManualClean() {
+      await postAction('/api/manual/clean', { room: selectedRoom });
+      closeModal();
+    }
+    async function doManualRepair() {
+      await postAction('/api/manual/repair', { room: selectedRoom });
+      closeModal();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    fetchState();
+    setInterval(fetchState, 1500);
+  </script>
+</body>
+</html>
